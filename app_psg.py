@@ -177,18 +177,17 @@ def listar_cursos_sobral(
             (By.CSS_SELECTOR, ".dropdown-menu .filter__checkbox_unity")
         )
     )
+    opcoes = driver.find_elements(By.CSS_SELECTOR, ".dropdown-menu .filter__item")
+    nomes = [" ".join((o.get_attribute("textContent") or "").split()) for o in opcoes]
     opcao_sobral = next(
-        (
-            item
-            for item in driver.find_elements(
-                By.CSS_SELECTOR, ".dropdown-menu .filter__item"
-            )
-            if " ".join(item.text.split()).casefold() == "senac sobral"
-        ),
-        None,
+        (o for o, n in zip(opcoes, nomes) if "sobral" in n.casefold()), None
     )
     if opcao_sobral is None:
-        raise RuntimeError("A opção Senac Sobral não foi encontrada no filtro.")
+        print(
+            "O Senac Sobral não está no filtro do PSG (sem oportunidades no momento). "
+            f"Unidades listadas: {', '.join(nomes)}"
+        )
+        return []
 
     checkbox_sobral = opcao_sobral.find_element(
         By.CSS_SELECTOR, ".filter__checkbox_unity"
@@ -270,6 +269,9 @@ def main() -> None:
     try:
         wait = WebDriverWait(driver, 20)
         oportunidades = listar_cursos_sobral(driver, wait)
+        if not oportunidades:
+            print("Nenhuma oportunidade PSG para o Senac Sobral; arquivos mantidos.")
+            return
         cursos, falhas = coletar_com_tolerancia(
             oportunidades,
             coletar=lambda curso: capturar_detalhes(driver, wait, curso),
@@ -278,7 +280,7 @@ def main() -> None:
         if not cursos:
             raise RuntimeError("Nenhuma oportunidade foi coletada com sucesso.")
 
-        cursos_csv = [datas_para_iso(curso, CAMPOS_DATA) for curso in cursos]        
+        cursos_csv = [datas_para_iso(curso, CAMPOS_DATA) for curso in cursos]
         salvar_markdown(
             ARQUIVO_MARKDOWN,
             cabecalho=[
@@ -301,11 +303,9 @@ def main() -> None:
             },
         )
         arquivos = [ARQUIVO_MARKDOWN]
-
         if args.csv:
             salvar_csv(ARQUIVO_CSV, CAMPOS, cursos_csv)
             arquivos.append(ARQUIVO_CSV)
-
         print(
             f"{len(cursos)} oportunidades PSG do Senac Sobral salvas em "
             + " e ".join(map(str, arquivos))

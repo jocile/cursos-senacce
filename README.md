@@ -29,7 +29,8 @@ execução:
 | `app_psg.py`   | `cursos_senac_sobral_psg.md` | `cursos_senac_sobral_psg.csv` |
 | `app_vagas.py` | `Vagas em Sobral.md`         | `vagas_senac_sobral.csv`      |
 
-- **Markdown (padrão):** frontmatter YAML (`tags`, `unidade`, `coletado_em`),
+- **Markdown (padrão):** frontmatter YAML (`tags`, `unidade`, `coletado_em`;
+  no `app.py` também `cssclasses` e `description`),
   uma tabela de resumo com links no topo e, para cada item, **um único callout
   compacto** (compatível com Obsidian e Quartz). O título do callout traz
   período, horário e carga horária (ou local e área, no caso das vagas), e as
@@ -41,14 +42,27 @@ execução:
 - **CSV (opcional):** gerado apenas com `--csv`. UTF-8 com BOM, para abrir
   direto no Excel e filtrar em planilhas. Campos indisponíveis ficam vazios.
 
+### Tabela de cursos em cards (Quartz)
+
+O `app.py` grava `cssclasses: [cards, cards-cols-3]` no frontmatter. Com o
+`custom.scss` do site Quartz (que fica no projeto do site, não aqui), a tabela
+de resumo é exibida como cards em 3 colunas. Para mudar o número de colunas,
+troque `cards-cols-3` por `cards-cols-2` (ou 4, 5...) em `CSSCLASSES`, no
+`app.py`.
+
+Como o CSS esconde o cabeçalho da tabela, cada valor leva o rótulo dentro da
+própria célula: `Início: 11/01/2027`, `Fim: 17/02/2027`, `Dias: SEG a SEX`,
+`R$ 423,50` e `Idade mín.: 17`. Datas e preço seguem o mesmo formato dos
+callouts. Campos vazios ficam sem rótulo.
+
 ### Cifrão (`$`) no Markdown
 
 No Quartz, o `$` é delimitador de fórmula matemática (KaTeX). Textos como
 `R$ 280,00 ... R$ 49,00` na mesma linha faziam o trecho entre os dois cifrões
 ser interpretado como fórmula e geravam avisos como `unicodeTextInMathMode`.
-Por isso o `comum.py` grava todo `$` do conteúdo como `\$` no Markdown (ficha,
-seções e tabela de resumo). O Quartz exibe normalmente "R$ 280,00". Frontmatter
-e URLs não são alterados, e o CSV mantém o texto original, sem escape.
+Por isso o `comum.py` grava todo `$` do corpo do Markdown como `\$` (tabela de
+resumo, ficha e seções). O Quartz exibe normalmente "R$ 280,00". O frontmatter
+não é alterado, e o CSV mantém o texto original, sem escape.
 
 ## Requisitos
 
@@ -166,7 +180,9 @@ continua preenchida. Nas colunas `conteudo` e `formas_pagamento`, os divisores
 A coluna se chama `curso` por compatibilidade com o `comum.py`, que usa esse
 nome como título de cada registro. Quando o site não informa empresa, tipo de
 contrato ou salário, o script preenche `Senac / Parceiro`, `Efetiva (CLT)` e
-`A combinar`. O prefixo "Senac Ceará - Detalhes da Vaga:" é removido do título,
+`A combinar`. Atenção: o `Efetiva (CLT)` é só um valor padrão. Vagas de
+estágio e jovem aprendiz (cujo link contém `/vaga/jovem-aprendiz/`) também
+podem sair com ele, então confira a página da vaga antes de usar essa coluna. O prefixo "Senac Ceará - Detalhes da Vaga:" é removido do título,
 e textos de rodapé da página (compartilhar, candidatar-se, login) são
 descartados antes da extração dos campos.
 
@@ -202,13 +218,18 @@ antigos e **não é necessário** para os Markdown gerados por estes scripts.
   páginas podem exigir ajustes nos seletores dos scripts.
 - Os detalhes refletem o conteúdo publicado pelo Senac no momento da execução
   (veja `coletado_em`). Consulte a página oficial para confirmar
+  disponibilidade, valores e condições antes de tomar decisões.
+- Se a coleta em modo headless trouxer menos dados que o esperado, rode com
+  `--visivel` para comparar.
+- Execute a coleta de forma moderada e respeite os termos de uso e as regras de
+  acesso dos sites.
 
 ## Referências
 
-- [Site do Senac Ceará](https://www.senac.ce.gov.br/)
-- [Vagas disponíveis no Senac Ceará](https://www.senac.ce.gov.br/vagas)
-- [Programa Senac de Gratuidade (PSG)](https://www.senac.ce.gov.br/psg)
-- [Catálogo de cursos do Senac Ceará](https://www.senac.ce.gov.br/cursos)
+- [Site do Senac Ceará](https://www.ce.senac.br/)
+- [Cursos da unidade Senac Sobral](https://cursos.ce.senac.br/unidade/senac-sobral/)
+- [Oportunidades PSG](https://psg.ce.senac.br/oportunidades/)
+- [Vagas de emprego (Carreiras Senac Ceará)](https://carreiras.ce.senac.br/vagas)
 - [Quartz](https://quartz.obsidian.md/) (Obsidian) e [KaTeX](https://katex.org/)
 - [KaTeX warnings](https://katex.org/docs/faq.html#warnings)
 - [Instrutor Jocile Serra](https://jocile.com)

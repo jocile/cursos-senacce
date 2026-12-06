@@ -88,9 +88,21 @@ RESUMO_MARKDOWN = [
     ("dias_semana", "Dias"),
     ("horario", "Horário"),
     ("carga_horaria", "Carga horária"),
-    ("preco_por", "Preço (R$)"),
+    ("preco_por", "Preço"),
     ("idade_minima", "Idade mín."),
 ]
+
+# Visual em cards (custom.scss do Quartz): o CSS esconde o <thead>, então o rótulo
+# de cada valor precisa ir dentro da própria célula.
+CSSCLASSES = ["cards", "cards-cols-3"]
+DESCRICAO_PAGINA = "Cursos presenciais no Senac Sobral"
+PREFIXOS_CARD = {
+    "data_inicio": "Início: ",
+    "data_fim": "Fim: ",
+    "dias_semana": "Dias: ",
+    "idade_minima": "Idade mín.: ",
+}
+CAMPOS_DATA_CARD = ("data_inicio", "data_fim")  # ISO no CSV, dd/mm/aaaa no card
 
 # 4.4 - Rótulos da barra de dados do site -> colunas sem acento.
 CHAVES_DADOS = {
@@ -159,6 +171,25 @@ def ficha_curso(curso: dict[str, str]) -> tuple[str, list[str]]:
     if requisitos := compactar(curso.get("requisitos", "")):
         linhas.append(f"**Requisitos:** {requisitos}")
     return titulo, linhas
+
+
+def linha_card(curso: dict[str, str]) -> dict[str, str]:
+    """Cópia do curso formatada para a tabela de resumo (visual de cards).
+
+    Datas em dd/mm/aaaa e preço em R$ 423,50, como nos callouts. Campos vazios
+    ficam sem prefixo, para não aparecer 'Fim: ' sozinho no card. O escape do
+    cifrão (R\\$) é feito por `salvar_markdown`.
+    """
+    linha = dict(curso)
+    for campo in CAMPOS_DATA_CARD:
+        if linha.get(campo):
+            linha[campo] = data_br(linha[campo])
+    for campo, prefixo in PREFIXOS_CARD.items():
+        if valor := linha.get(campo, ""):
+            linha[campo] = f"{prefixo}{valor}"
+    if linha.get("preco_por"):
+        linha["preco_por"] = brl(linha["preco_por"])
+    return linha
 
 
 def limpar_separadores(valor: str) -> str:
@@ -305,6 +336,7 @@ def main() -> None:
             curso["coletado_em"] = coletado_em
 
         cursos_csv = [datas_para_iso(curso, CAMPOS_DATA) for curso in cursos]
+        cursos_cards = [linha_card(curso) for curso in cursos_csv]
         salvar_markdown(
             ARQUIVO_MARKDOWN,
             cabecalho=[
@@ -320,11 +352,13 @@ def main() -> None:
             ficha=ficha_curso,
             secoes=SECOES,
             resumo=RESUMO_MARKDOWN,
-            registros_resumo=cursos_csv,
+            registros_resumo=cursos_cards,
             frontmatter={
                 "tags": ["senac", "cursos"],
                 "unidade": "Senac Sobral",
                 "coletado_em": coletado_em,
+                "cssclasses": CSSCLASSES,
+                "description": DESCRICAO_PAGINA,
             },
         )
         arquivos = [ARQUIVO_MARKDOWN]

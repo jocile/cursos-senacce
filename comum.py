@@ -49,7 +49,7 @@ def ler_argumentos(
     parser.add_argument(
         "--csv",
         action="store_true",
-        help="grava também o arquivo CSV (por padrão só o Markdown é gerado)",
+        help="grava também o CSV (por padrão só o Markdown é gerado)",
     )
     if extras:
         extras(parser)
@@ -218,14 +218,17 @@ def _frontmatter(dados: dict[str, str | list[str]]) -> list[str]:
     return linhas
 
 
-def _escapar_cifrao(valor: str) -> str:
-    """Escapa '$' para o Quartz/KaTeX não tratar 'R$' como fórmula."""
-    return re.sub(r"(?<!\\)\$", r"\\$", valor)
+def escapar_cifrao(texto: str) -> str:
+    """'R$ 10' -> 'R\\$ 10': o Quartz lê '$...$' como fórmula LaTeX (KaTeX).
+
+    Idempotente: cifrões já escapados não são tocados.
+    """
+    return re.sub(r"(?<!\\)\$", r"\\$", texto)
 
 
 def _celula(valor: str) -> str:
-    """Texto seguro para célula de tabela Markdown (sem '|', quebras de linha ou '$')."""
-    return _escapar_cifrao(" ".join(valor.split()).replace("|", "\\|"))
+    """Texto seguro para célula de tabela Markdown (sem '|' nem quebras de linha)."""
+    return " ".join(valor.split()).replace("|", "\\|")
 
 
 def _tabela_resumo(
@@ -302,8 +305,8 @@ def _callout_do_item(
     tipo_ficha: str,
 ) -> list[str]:
     titulo, linhas_ficha = ficha(registro)
-    saida = [f"> [!{tipo_ficha}] {_escapar_cifrao(titulo) or 'Informações'}"]
-    saida.extend(f"> {_escapar_cifrao(linha)}" for linha in linhas_ficha if linha)
+    saida = [f"> [!{tipo_ficha}] {titulo or 'Informações'}"]
+    saida.extend(f"> {linha}" for linha in linhas_ficha if linha)
 
     for secao in secoes:
         valor = registro.get(secao.campo, "").strip()
@@ -318,10 +321,7 @@ def _callout_do_item(
         saida.append(f"> > [!{secao.tipo}]{marcador} {secao.rotulo}")
         if linhas[0].startswith("- "):
             saida.append("> >")  # linha em branco antes da lista (MD032)
-        saida.extend(
-            f"> > {_escapar_cifrao(linha)}" if linha.strip() else "> >"
-            for linha in linhas
-        )
+        saida.extend(f"> > {linha}" if linha.strip() else "> >" for linha in linhas)
 
     saida.append("")
     return saida
@@ -350,6 +350,7 @@ def salvar_markdown(
     `registros_resumo` (padrão: `registros`).
     """
     linhas = _frontmatter(frontmatter) if frontmatter else []
+    inicio_corpo = len(linhas)  # o frontmatter YAML não pode ter '\\$'
     linhas.extend(cabecalho)
     if resumo:
         linhas.extend(
@@ -367,5 +368,6 @@ def salvar_markdown(
         )
         linhas.extend(_callout_do_item(registro, ficha, secoes, tipo_ficha))
 
+    linhas[inicio_corpo:] = [escapar_cifrao(linha) for linha in linhas[inicio_corpo:]]
     with open(caminho, "w", encoding="utf-8") as arquivo:
         arquivo.write("\n".join(linhas).rstrip() + "\n")

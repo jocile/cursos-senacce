@@ -3,7 +3,7 @@ tags:
   - "senac"
   - "psg"
 unidade: "Senac Sobral"
-coletado_em: "2026-11-13 15:20"
+coletado_em: "2026-11-21 18:32"
 ---
 
 # Cursos PSG do Senac Sobral
