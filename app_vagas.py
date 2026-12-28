@@ -2,7 +2,8 @@
 
 import logging
 import re
-import unicodedata
+from collections import Counter
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
@@ -32,8 +33,6 @@ CIDADE = "Sobral"
 PASTA = Path(__file__).resolve().parent
 ARQUIVO_CSV = PASTA / "vagas_senac_sobral.csv"
 ARQUIVO_MARKDOWN = PASTA / "Vagas em Sobral.md"  # Nome modificado conforme modelo
-ARQUIVO_DEBUG_HTML = PASTA / "debug_vagas.html"
-ARQUIVO_DEBUG_PNG = PASTA / "debug_vagas.png"
 
 SELETOR_LINKS_VAGAS = 'a[href*="/vaga/"]'
 TEXTO_CARREGANDO = "Buscando vagas"
@@ -106,6 +105,15 @@ ROTULOS_CAMPOS = {
     "modelo de trabalho": "modalidade",
 }
 
+# O tipo aparece no endereço da vaga: /vaga/<tipo>/<número>/<nome>.
+TIPOS_CONTRATO = {
+    "efetiva": "Efetiva (CLT)",
+    "estagio": "Estágio",
+    "jovem-aprendiz": "Jovem aprendiz",
+    "pessoa-juridica-pj": "Pessoa Jurídica (PJ)",
+}
+TIPO_DESCONHECIDO = "Não informado"
+
 # Textos de rodapé/ações da página que nunca fazem parte de um campo.
 RUIDO = (
     "Compartilhe com um(a) amigo(a)",
@@ -140,15 +148,26 @@ RESUMO_MARKDOWN = [
 log = logging.getLogger(__name__)
 
 
-def gerar_ancora(texto_vaga: str) -> str:
-    """Gera link âncora a partir do nome da vaga para a tabela de resumo."""
-    texto_limpo = (
-        unicodedata.normalize("NFKD", texto_vaga.lower())
-        .encode("ASCII", "ignore")
-        .decode("utf-8")
-    )
-    texto_limpo = re.sub(r"[^\w\s-]", "", texto_limpo)
-    return re.sub(r"[-\s]+", "-", texto_limpo).strip("-")
+def gerar_ancoras(titulos: Sequence[str]) -> list[str]:
+    """Âncoras que o GitHub cria para os títulos, na ordem em que aparecem.
+
+    O GitHub mantém os acentos, tira a pontuação e troca cada espaço por um
+    hífen, sem juntar os repetidos: 'CAIXA - LOJA' -> 'caixa---loja'. Títulos
+    iguais ganham '-1', '-2'...
+    """
+    vistas: Counter[str] = Counter()
+    ancoras = []
+    for titulo in titulos:
+        base = re.sub(r"[^\w\s-]", "", titulo.lower()).replace(" ", "-")
+        ancoras.append(f"{base}-{vistas[base]}" if vistas[base] else base)
+        vistas[base] += 1
+    return ancoras
+
+
+def tipo_pelo_endereco(url: str) -> str:
+    """'.../vaga/estagio/914/...' -> 'Estágio'."""
+    achado = re.search(r"/vaga/([^/]+)/", url)
+    return TIPOS_CONTRATO.get(achado.group(1) if achado else "", TIPO_DESCONHECIDO)
 
 
 def limpar_conteudo(conteudo: str) -> str:
@@ -278,7 +297,7 @@ def capturar_detalhes(
 
     detalhes.setdefault("cidade", CIDADE)
     detalhes.setdefault("empresa", "Senac / Parceiro")
-    detalhes.setdefault("tipo_contrato", "Efetiva (CLT)")
+    detalhes.setdefault("tipo_contrato", tipo_pelo_endereco(url))
     detalhes.setdefault("salario", "A combinar")
 
     return detalhes
@@ -339,10 +358,9 @@ def main() -> None:
 
         # Na tabela de resumo, a URL vira âncora local para o callout da vaga.
         vagas_resumo_ancora = []
-        for vaga in vagas_csv:
-            vaga_resumo = dict(vaga)
-            vaga_resumo["url"] = f"#{gerar_ancora(vaga_resumo['curso'])}"
-            vagas_resumo_ancora.append(vaga_resumo)
+        ancoras = gerar_ancoras([vaga["curso"] for vaga in vagas_csv])
+        for vaga, ancora in zip(vagas_csv, ancoras):
+            vagas_resumo_ancora.append({**vaga, "url": f"#{ancora}"})
 
         salvar_markdown(
             ARQUIVO_MARKDOWN,

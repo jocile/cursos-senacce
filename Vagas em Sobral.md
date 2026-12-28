@@ -15,15 +15,15 @@ Catálogo consultado em [Carreiras Senac Ceará](https://carreiras.ce.senac.br/v
 
 | Cargo | Empresa | Contratação | Salário | Carga horária |
 | --- | --- | --- | --- | --- |
-| [OPERADOR(A) DE CAIXA - LOJA DE CONVENIÊNCIA](#operadora-de-caixa-loja-de-conveniencia) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 1621.00 | 12X36 |
+| [OPERADOR(A) DE CAIXA - LOJA DE CONVENIÊNCIA](#operadora-de-caixa---loja-de-conveniência) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 1621.00 | 12X36 |
 | [SALGADEIRO(A)](#salgadeiroa) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 1621.00 | Comercial |
 | [CUMIM](#cumim) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 1760.00 | 16:00 às 00:00 |
-| [AUXILIAR DE PIZZAIOLO (NOÇÕES DE COZINHA)](#auxiliar-de-pizzaiolo-nocoes-de-cozinha) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 1670.00 | 16:00 às 00:00 |
-| [AUXILIAR DE COZINHA / CHAPEIRO](#auxiliar-de-cozinha-chapeiro) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 1900.00 | 17:00 às 01:00 |
-| [ESTAGIÁRIO(A) DE ESTOQUE](#estagiarioa-de-estoque) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 800.00 | Comercial |
-| [ESTAGIÁRIO(A) DE MARKETING](#estagiarioa-de-marketing) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 800.00 | Comercial |
-| [ESTAGIÁRIO(A) DE ATENDIMENTO - ÓTICA](#estagiarioa-de-atendimento-otica) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 800.00 | Comercial |
-| [ESTAGIÁRIO(A) DE LINHA DE PRODUÇÃO - RESTAURANTE](#estagiarioa-de-linha-de-producao-restaurante) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 700.00 | Comercial |
+| [AUXILIAR DE PIZZAIOLO (NOÇÕES DE COZINHA)](#auxiliar-de-pizzaiolo-noções-de-cozinha) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 1670.00 | 16:00 às 00:00 |
+| [AUXILIAR DE COZINHA / CHAPEIRO](#auxiliar-de-cozinha--chapeiro) | JRH Consultoria e Treinamento | Efetiva (CLT) | R\$ 1900.00 | 17:00 às 01:00 |
+| [ESTAGIÁRIO(A) DE ESTOQUE](#estagiárioa-de-estoque) | JRH Consultoria e Treinamento | Jovem aprendiz | R\$ 800.00 | Comercial |
+| [ESTAGIÁRIO(A) DE MARKETING](#estagiárioa-de-marketing) | JRH Consultoria e Treinamento | Jovem aprendiz | R\$ 800.00 | Comercial |
+| [ESTAGIÁRIO(A) DE ATENDIMENTO - ÓTICA](#estagiárioa-de-atendimento---ótica) | JRH Consultoria e Treinamento | Jovem aprendiz | R\$ 800.00 | Comercial |
+| [ESTAGIÁRIO(A) DE LINHA DE PRODUÇÃO - RESTAURANTE](#estagiárioa-de-linha-de-produção---restaurante) | JRH Consultoria e Treinamento | Jovem aprendiz | R\$ 700.00 | Comercial |
 
 ## OPERADOR(A) DE CAIXA - LOJA DE CONVENIÊNCIA
 
@@ -115,7 +115,7 @@ Catálogo consultado em [Carreiras Senac Ceará](https://carreiras.ce.senac.br/v
 [Abrir página da vaga](https://carreiras.ce.senac.br/vaga/jovem-aprendiz/789/estagiarioa-de-estoque)
 
 > [!info] Sobral Bairro/Local Sobral, CE
-> **Tipo de contratação:** Efetiva (CLT)
+> **Tipo de contratação:** Jovem aprendiz
 > **Salário:** R\$ 800.00
 > **Horário:** Comercial
 > **Modalidade:** Presencial
@@ -129,7 +129,7 @@ Catálogo consultado em [Carreiras Senac Ceará](https://carreiras.ce.senac.br/v
 [Abrir página da vaga](https://carreiras.ce.senac.br/vaga/jovem-aprendiz/788/estagiarioa-de-marketing)
 
 > [!info] Sobral Bairro/Local Sobral/Forquilha, CE
-> **Tipo de contratação:** Efetiva (CLT)
+> **Tipo de contratação:** Jovem aprendiz
 > **Salário:** R\$ 800.00
 > **Horário:** Comercial
 > **Modalidade:** Presencial
@@ -143,7 +143,7 @@ Catálogo consultado em [Carreiras Senac Ceará](https://carreiras.ce.senac.br/v
 [Abrir página da vaga](https://carreiras.ce.senac.br/vaga/jovem-aprendiz/786/estagiarioa-de-atendimento-otica)
 
 > [!info] Sobral Bairro/Local Sobral, CE
-> **Tipo de contratação:** Efetiva (CLT)
+> **Tipo de contratação:** Jovem aprendiz
 > **Salário:** R\$ 800.00
 > **Horário:** Comercial
 > **Modalidade:** Presencial
@@ -157,7 +157,7 @@ Catálogo consultado em [Carreiras Senac Ceará](https://carreiras.ce.senac.br/v
 [Abrir página da vaga](https://carreiras.ce.senac.br/vaga/jovem-aprendiz/785/estagiarioa-de-linha-de-producao-restaurante)
 
 > [!info] Sobral Bairro/Local Sobral, CE
-> **Tipo de contratação:** Efetiva (CLT)
+> **Tipo de contratação:** Jovem aprendiz
 > **Salário:** R\$ 700.00
 > **Horário:** Comercial
 > **Modalidade:** Presencial

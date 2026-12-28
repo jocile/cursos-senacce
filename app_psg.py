@@ -171,29 +171,29 @@ def listar_cursos_sobral(
         EC.presence_of_all_elements_located((By.CSS_SELECTOR, ".opportunities__box"))
     )
 
-    driver.find_element(By.ID, "dropdownMenuLink").click()
-    wait.until(
-        EC.visibility_of_element_located(
-            (By.CSS_SELECTOR, ".dropdown-menu .filter__checkbox_unity")
-        )
-    )
     opcoes = driver.find_elements(By.CSS_SELECTOR, ".dropdown-menu .filter__item")
     nomes = [" ".join((o.get_attribute("textContent") or "").split()) for o in opcoes]
-    opcao_sobral = next(
-        (o for o, n in zip(opcoes, nomes) if "sobral" in n.casefold()), None
-    )
-    if opcao_sobral is None:
+    # Sobral tem mais de uma unidade no filtro (ex.: "Cadeia Criativa de Sobral").
+    opcoes_sobral = [o for o, n in zip(opcoes, nomes) if "sobral" in n.casefold()]
+    if not opcoes_sobral:
         print(
-            "O Senac Sobral não está no filtro do PSG (sem oportunidades no momento). "
+            "Nenhuma unidade de Sobral no filtro do PSG (sem oportunidades no momento). "
             f"Unidades listadas: {', '.join(nomes)}"
         )
         return []
 
-    checkbox_sobral = opcao_sobral.find_element(
-        By.CSS_SELECTOR, ".filter__checkbox_unity"
+    # Marca por JavaScript porque o cabeçalho fixo do site cobre as caixas, e
+    # dispara um único 'change' para o site fazer uma só busca com todas elas.
+    cartao_antigo = driver.find_element(By.CSS_SELECTOR, ".opportunities__box")
+    driver.execute_script(
+        "arguments[0].forEach(caixa => { caixa.checked = true; });"
+        "arguments[0][0].dispatchEvent(new Event('change', {bubbles: true}));",
+        [
+            opcao.find_element(By.CSS_SELECTOR, ".filter__checkbox_unity")
+            for opcao in opcoes_sobral
+        ],
     )
-    if not checkbox_sobral.is_selected():
-        checkbox_sobral.click()
+    wait.until(EC.staleness_of(cartao_antigo))
 
     wait.until(
         lambda navegador: (
@@ -232,7 +232,7 @@ def listar_cursos_sobral(
 
     if not cursos:
         raise RuntimeError(
-            "Nenhuma oportunidade da unidade Senac Sobral foi encontrada."
+            "Nenhuma oportunidade das unidades de Sobral foi encontrada."
         )
     return cursos
 
